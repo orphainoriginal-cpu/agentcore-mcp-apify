@@ -1,0 +1,16 @@
+[
+  {
+    "tool-call": {
+      "eventTitle": "AgentCore Data / Intel Tool Call",
+      "eventDescription": "Charged per execution of paid_quant_feed, paid_bounty_feed, paid_wallet_intel, or paid_web_intel.",
+      "eventPriceUsd": 0.01
+    }
+  },
+  {
+    "code-audit": {
+      "eventTitle": "Static Security & Secret-Leak Code Audit",
+      "eventDescription": "Charged per paid_code_audit execution.",
+      "eventPriceUsd": 0.02
+    }
+  }
+]

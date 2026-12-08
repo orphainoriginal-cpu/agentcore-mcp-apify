@@ -1,0 +1,11 @@
+{
+  "actorSpecification": 1,
+  "name": "agentcore-x402-mcp-server",
+  "title": "AgentCore Quant, Bounty, Wallet & AI MCP Server",
+  "description": "Standby MCP server providing multi-exchange crypto spread signals, Superteam/GitHub bounty feeds, multi-chain EVM wallet & gas audits, web intelligence, static security code audits, and Gemini-powered chat completions.",
+  "version": "1.0.0",
+  "usesStandbyMode": true,
+  "webServerMcpPath": "/mcp",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}
