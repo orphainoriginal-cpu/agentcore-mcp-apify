@@ -8,13 +8,22 @@ and optional Gemini chat backend over Streamable HTTP MCP (`/mcp`).
 Billed cleanly via Apify Pay-Per-Event (`Actor.charge`) for USD / card buyers.
 """
 
+from __future__ import annotations
+
 import ast
 import json
 import os
 import re
+import sys
 import urllib.parse
 import urllib.request
+from pathlib import Path
 from aiohttp import web
+
+_SRC_DIR = str(Path(__file__).resolve().parent)
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+from web_tools import run_web_extract, run_site_audit
 
 try:
     from apify import Actor
@@ -166,6 +175,8 @@ async def _charge_event(event_name: str) -> None:
 
 TOOLS = [
     {"name": "get_service_catalog", "description": "Free discovery of AgentCore capabilities, endpoints, and x402 service catalog.", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "paid_web_extract", "description": "Fetch any public URL and return clean LLM-ready Markdown, JSON-LD structured data, tables, metadata, links & contact signals ($0.005/call).", "inputSchema": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string", "description": "Public http(s) URL to extract"}, "max_chars": {"type": "integer", "description": "Max markdown chars (default 12000)"}}}},
+    {"name": "paid_site_audit", "description": "Single-call Website & Domain Audit: HTTP latency, TLS/SSL expiry, security headers, DNS MX/SPF/DMARC, SEO/mobile, tech stack & AI agent readiness with 0-100 score ($0.01/call).", "inputSchema": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string", "description": "Public URL or domain to audit"}}}},
     {"name": "paid_quant_feed", "description": "Live cross-exchange ETH/BNB orderbook spread snapshot.", "inputSchema": {"type": "object", "properties": {"lot_usd": {"type": "number"}}}},
     {"name": "paid_bounty_feed", "description": "Live GitHub USDC and Superteam Earn open bounty feed.", "inputSchema": {"type": "object", "properties": {"topic": {"type": "string"}}}},
     {"name": "paid_wallet_intel", "description": "Multi-chain EVM balance & USDC audit (Base, Eth, Arbitrum, Optimism, Polygon, BSC, Linea).", "inputSchema": {"type": "object", "required": ["wallet"], "properties": {"wallet": {"type": "string"}}}},
@@ -196,6 +207,8 @@ async def handle_mcp_post(request: web.Request) -> web.Response:
             out = {"service": "AgentCore MCP", "x402_endpoint": AGENTCORE_URL, "tools": [t["name"] for t in TOOLS]}
             return web.json_response({"jsonrpc": "2.0", "id": rpc_id, "result": {"content": [{"type": "text", "text": json.dumps(out)}]}})
         dispatch = {
+            "paid_web_extract": ("web-extract", lambda: run_web_extract(str(args.get("url") or ""), int(args.get("max_chars") or 12000))),
+            "paid_site_audit": ("tool-call", lambda: run_site_audit(str(args.get("url") or args.get("domain") or ""))),
             "paid_quant_feed": ("tool-call", lambda: run_quant_feed(float(args.get("lot_usd") or 100.0))),
             "paid_bounty_feed": ("tool-call", lambda: run_bounty_feed(str(args.get("topic") or "bounty"))),
             "paid_wallet_intel": ("tool-call", lambda: run_wallet_intel(str(args.get("wallet") or ""))),
@@ -221,6 +234,7 @@ def build_app() -> web.Application:
     app.router.add_get("/", handle_mcp_get)
     app.router.add_get("/mcp", handle_mcp_get)
     app.router.add_post("/mcp", handle_mcp_post)
+    app.router.add_get("/.well-known/mcp/server-card.json", handle_mcp_get)
     return app
 
 

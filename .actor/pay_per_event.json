@@ -1,8 +1,15 @@
 [
   {
+    "web-extract": {
+      "eventTitle": "Clean Web-to-Markdown & Structured JSON-LD Extraction",
+      "eventDescription": "Charged per paid_web_extract execution.",
+      "eventPriceUsd": 0.005
+    }
+  },
+  {
     "tool-call": {
-      "eventTitle": "AgentCore Data / Intel Tool Call",
-      "eventDescription": "Charged per execution of paid_quant_feed, paid_bounty_feed, paid_wallet_intel, or paid_web_intel.",
+      "eventTitle": "AgentCore Site Audit / Data / Intel Tool Call",
+      "eventDescription": "Charged per execution of paid_site_audit, paid_quant_feed, paid_bounty_feed, paid_wallet_intel, or paid_web_intel.",
       "eventPriceUsd": 0.01
     }
   },
