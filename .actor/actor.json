@@ -3,9 +3,11 @@
   "name": "agentcore-x402-mcp-server",
   "title": "AgentCore Web-Extract, Site-Audit, Wallet & Quant MCP Server",
   "description": "Standby MCP server for AI agents (Claude, Cursor, n8n, Apify AGI): clean HTML-to-Markdown + JSON-LD extraction, single-call Website/TLS/Security/DNS/SEO audits, multi-chain EVM wallet intel, crypto spread signals, bounty feeds, and static code security audits.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
   "dockerfile": "../Dockerfile",
   "readme": "../README.md"
 }

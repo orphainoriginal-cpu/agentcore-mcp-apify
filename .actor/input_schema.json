@@ -1,0 +1,24 @@
+{
+  "title": "AgentCore MCP Server Input",
+  "description": "Configuration for the AgentCore Standby MCP Server (Web Extract, Site Audit, Multi-Chain EVM Wallet Intel, Quant & Code Audit).",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "url": {
+      "title": "Sample URL to Extract or Audit",
+      "type": "string",
+      "description": "Optional public http(s) URL used for sample extraction or website audit runs.",
+      "editor": "textfield",
+      "default": "https://example.com",
+      "prefill": "https://example.com"
+    },
+    "wallet": {
+      "title": "Sample EVM Wallet Address",
+      "type": "string",
+      "description": "Optional 0x EVM wallet address for multi-chain balance and USDC lookup.",
+      "editor": "textfield",
+      "default": "0xB3fd3D9bB8D542AE71bDE02815e1AF7a223C387A",
+      "prefill": "0xB3fd3D9bB8D542AE71bDE02815e1AF7a223C387A"
+    }
+  }
+}

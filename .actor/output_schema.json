@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "AgentCore MCP Server Output",
+  "description": "Streamable HTTP MCP endpoint (/mcp) returning structured Markdown, JSON-LD, site audit scores, EVM balances, and security findings.",
+  "properties": {
+    "mcpEndpoint": {
+      "type": "string",
+      "title": "Streamable HTTP MCP Endpoint",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/mcp"
+    }
+  }
+}
