@@ -534,6 +534,193 @@ def _detect_tech(headers: dict[str, str], html: str, script_srcs: list[str], met
     return found
 
 
+class _BFSGParser(HTMLParser):
+    """Lightweight stdlib HTML accessibility & BFSG/WCAG 2.1 AA static auditor."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.html_lang: str = ""
+        self.images_total: int = 0
+        self.images_missing_alt: int = 0
+        self.inputs_total: int = 0
+        self.inputs_unlabeled: int = 0
+        self.label_fors: set[str] = set()
+        self._input_ids: list[tuple[str, bool]] = []
+        self._in_label: int = 0
+        self.has_main_landmark: bool = False
+        self.has_skip_link: bool = False
+        self.has_accessibility_statement: bool = False
+        self.has_impressum: bool = False
+        self.has_privacy: bool = False
+        self.empty_buttons: int = 0
+        self.empty_links: int = 0
+        self._in_btn: bool = False
+        self._btn_has_label: bool = False
+        self._btn_text: list[str] = []
+        self._in_a: bool = False
+        self._a_has_label: bool = False
+        self._a_href: str = ""
+        self._a_text: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]):
+        t = tag.lower()
+        amap = {k.lower(): (v or "") for k, v in attrs}
+        if t == "html":
+            self.html_lang = amap.get("lang", "").strip()
+        elif t == "main" or amap.get("role", "").lower() == "main":
+            self.has_main_landmark = True
+        elif t == "label":
+            self._in_label += 1
+            if amap.get("for", "").strip():
+                self.label_fors.add(amap["for"].strip())
+        elif t == "img":
+            self.images_total += 1
+            alt = amap.get("alt")
+            role = amap.get("role", "").lower()
+            aria_hidden = amap.get("aria-hidden", "").lower() == "true"
+            # Missing alt attribute completely (not even empty alt="" for decorative images)
+            if alt is None and role not in ("presentation", "none") and not aria_hidden:
+                self.images_missing_alt += 1
+        elif t in ("input", "select", "textarea"):
+            itype = amap.get("type", "text").lower()
+            if itype not in ("hidden", "submit", "button", "reset", "image"):
+                self.inputs_total += 1
+                has_inline_label = bool(
+                    self._in_label > 0
+                    or amap.get("aria-label", "").strip()
+                    or amap.get("aria-labelledby", "").strip()
+                    or amap.get("title", "").strip()
+                )
+                self._input_ids.append((amap.get("id", "").strip(), has_inline_label))
+        elif t == "button":
+            self._in_btn = True
+            self._btn_has_label = bool(amap.get("aria-label", "").strip() or amap.get("aria-labelledby", "").strip() or amap.get("title", "").strip())
+            self._btn_text = []
+        elif t == "a":
+            href = amap.get("href", "").strip()
+            self._in_a = True
+            self._a_href = href
+            self._a_has_label = bool(amap.get("aria-label", "").strip() or amap.get("aria-labelledby", "").strip() or amap.get("title", "").strip())
+            self._a_text = []
+            hl = href.lower()
+            if hl.startswith("#") and any(k in hl for k in ("main", "content", "inhalt", "skip")):
+                self.has_skip_link = True
+            if any(k in hl for k in ("barrierefrei", "accessibility", "a11y", "bfsg")):
+                self.has_accessibility_statement = True
+            if "impressum" in hl or "legal-notice" in hl:
+                self.has_impressum = True
+            if "datenschutz" in hl or "privacy" in hl:
+                self.has_privacy = True
+        if self._in_a and t == "img" and (amap.get("alt") or "").strip():
+            self._a_has_label = True
+        if self._in_btn and t == "img" and (amap.get("alt") or "").strip():
+            self._btn_has_label = True
+
+    def handle_endtag(self, tag: str):
+        t = tag.lower()
+        if t == "label" and self._in_label > 0:
+            self._in_label -= 1
+        elif t == "button" and self._in_btn:
+            txt = "".join(self._btn_text).strip()
+            if not txt and not self._btn_has_label:
+                self.empty_buttons += 1
+            self._in_btn = False
+        elif t == "a" and self._in_a:
+            txt = "".join(self._a_text).strip()
+            tl = txt.lower()
+            if any(k in tl for k in ("zum inhalt", "skip to content", "skip to main")):
+                self.has_skip_link = True
+            if any(k in tl for k in ("barrierefreiheit", "accessibility statement", "barrierefrei")):
+                self.has_accessibility_statement = True
+            if "impressum" in tl:
+                self.has_impressum = True
+            if "datenschutz" in tl or "privacy" in tl:
+                self.has_privacy = True
+            if self._a_href and not txt and not self._a_has_label:
+                self.empty_links += 1
+            self._in_a = False
+
+    def handle_data(self, data: str):
+        if self._in_btn:
+            self._btn_text.append(data)
+        if self._in_a:
+            self._a_text.append(data)
+
+    def finalize(self):
+        unlabeled = 0
+        for iid, inline_ok in self._input_ids:
+            if not inline_ok and (not iid or iid not in self.label_fors):
+                unlabeled += 1
+        self.inputs_unlabeled = unlabeled
+
+
+def _analyze_bfsg_accessibility(html_text: str, h1_count: int, has_viewport: bool) -> dict:
+    """Analyze German BFSG (Barrierefreiheitsstärkungsgesetz) & WCAG 2.1 AA technical compliance."""
+    bp = _BFSGParser()
+    try:
+        bp.feed(html_text)
+        bp.close()
+    except Exception:
+        pass
+    bp.finalize()
+
+    bfsg_score = 100
+    bfsg_issues: list[dict] = []
+
+    if not bp.has_accessibility_statement:
+        bfsg_score -= 22
+        bfsg_issues.append({"severity": "high", "wcag": "BFSG § 14 / Anlage 3", "issue": "Keine Barrierefreiheitserklärung verlinkt (gesetzliche Pflicht für B2C-Online-Shops seit 28.06.2025)"})
+    if not bp.html_lang:
+        bfsg_score -= 12
+        bfsg_issues.append({"severity": "medium", "wcag": "WCAG 3.1.1 (A)", "issue": "Fehlendes lang-Attribut im <html>-Tag (Screenreader erkennen Sprache nicht)"})
+    if bp.images_missing_alt > 0:
+        pen = min(20, 6 + bp.images_missing_alt * 2)
+        bfsg_score -= pen
+        bfsg_issues.append({"severity": "high" if bp.images_missing_alt >= 5 else "medium", "wcag": "WCAG 1.1.1 (A)", "issue": f"{bp.images_missing_alt} von {bp.images_total} Bildern ohne alt-Attribut"})
+    if bp.inputs_unlabeled > 0:
+        pen = min(18, 6 + bp.inputs_unlabeled * 3)
+        bfsg_score -= pen
+        bfsg_issues.append({"severity": "high" if bp.inputs_unlabeled >= 3 else "medium", "wcag": "WCAG 1.3.1 / 3.3.2 (A)", "issue": f"{bp.inputs_unlabeled} von {bp.inputs_total} Formularfeldern ohne verknüpftes Label/aria-label"})
+    if bp.empty_buttons + bp.empty_links >= 3:
+        pen = min(15, 5 + (bp.empty_buttons + bp.empty_links))
+        bfsg_score -= pen
+        bfsg_issues.append({"severity": "medium", "wcag": "WCAG 2.4.4 / 4.1.2 (A)", "issue": f"{bp.empty_buttons} leere Buttons & {bp.empty_links} leere Links ohne zugänglichen Namen"})
+    if not bp.has_main_landmark:
+        bfsg_score -= 8
+        bfsg_issues.append({"severity": "low", "wcag": "WCAG 1.3.1 / 2.4.1", "issue": "Kein <main>-Landmark für Tastatur- & Screenreader-Navigation"})
+    if not bp.has_skip_link:
+        bfsg_score -= 5
+        bfsg_issues.append({"severity": "low", "wcag": "WCAG 2.4.1 (A)", "issue": "Kein Skip-Link ('Zum Inhalt springen') erkannt"})
+    if h1_count == 0:
+        bfsg_score -= 6
+        bfsg_issues.append({"severity": "medium", "wcag": "WCAG 1.3.1 / 2.4.6", "issue": "Keine <h1>-Hauptüberschrift vorhanden"})
+    if not has_viewport:
+        bfsg_score -= 8
+        bfsg_issues.append({"severity": "medium", "wcag": "WCAG 1.4.10 (AA)", "issue": "Fehlender Mobile-Viewport (Reflow/Zoom eingeschränkt)"})
+
+    bfsg_score = max(0, min(100, bfsg_score))
+    risk = "HOCH" if bfsg_score < 65 or not bp.has_accessibility_statement else ("MITTEL" if bfsg_score < 85 else "NIEDRIG")
+
+    return {
+        "bfsg_score": bfsg_score,
+        "bfsg_risk": risk,
+        "html_lang": bp.html_lang or None,
+        "has_accessibility_statement_link": bp.has_accessibility_statement,
+        "has_impressum_link": bp.has_impressum,
+        "has_privacy_link": bp.has_privacy,
+        "images_total": bp.images_total,
+        "images_missing_alt": bp.images_missing_alt,
+        "inputs_total": bp.inputs_total,
+        "inputs_unlabeled": bp.inputs_unlabeled,
+        "empty_buttons": bp.empty_buttons,
+        "empty_links": bp.empty_links,
+        "has_main_landmark": bp.has_main_landmark,
+        "has_skip_link": bp.has_skip_link,
+        "issues_count": len(bfsg_issues),
+        "issues": bfsg_issues,
+    }
+
+
 def run_site_audit(url: str) -> dict:
     """Run a comprehensive single-call HTTP, TLS, Security Headers, DNS/Email, SEO, Tech & Agent-Readiness audit."""
     fetched = _safe_fetch(url, timeout=12)
@@ -627,6 +814,7 @@ def run_site_audit(url: str) -> dict:
         issues.append({"severity": "low", "category": "crawl", "issue": "No /robots.txt found"})
 
     score = max(0, min(100, score))
+    bfsg = _analyze_bfsg_accessibility(html_text, h1_count, parser._has_viewport)
 
     return {
         "ok": True,
@@ -636,6 +824,7 @@ def run_site_audit(url: str) -> dict:
         "ips": fetched["ips"],
         "score": score,
         "grade": "A" if score >= 90 else ("B" if score >= 75 else ("C" if score >= 60 else "D")),
+        "bfsg_accessibility": bfsg,
         "http": {
             "status": fetched["status"],
             "latency_ms": fetched["latency_ms"],

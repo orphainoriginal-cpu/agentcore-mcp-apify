@@ -21,7 +21,7 @@ Connect once over **Streamable HTTP (`/mcp`)** and give your AI agent **8 produc
 |---|---|---:|---|
 | `get_service_catalog` | *(Free)* | **$0.000** | Live capabilities, tool schemas & x402 API directory |
 | `paid_web_extract` | `web-extract` | **$0.005** | Clean HTML-to-Markdown, JSON-LD, OpenGraph, headings, tables, links & public contact signals (SSRF-safe) |
-| `paid_site_audit` | `tool-call` | **$0.010** | Full 0–100 Website Audit: HTTP latency, TLS/SSL expiry, 6 security headers (HSTS/CSP/XFO), DNS MX/SPF/DMARC, SEO/mobile viewport, tech stack & AI agent readiness |
+| `paid_site_audit` | `tool-call` | **$0.010** | Full 0–100 Website & **BFSG / WCAG 2.1 AA Accessibility Audit**: HTTP latency, TLS/SSL expiry, 6 security headers (HSTS/CSP/XFO), DNS MX/SPF/DMARC, missing `alt`-texts, unlabeled forms, accessibility statement check, SEO & tech stack |
 | `paid_wallet_intel` | `tool-call` | **$0.010** | Multi-chain EVM native & USDC balance + gas readiness across 7 chains (Base, Ethereum, Arbitrum, Optimism, Polygon, BSC, Linea) |
 | `paid_quant_feed` | `tool-call` | **$0.010** | Real-time cross-exchange crypto bid/ask spread snapshot |
 | `paid_bounty_feed` | `tool-call` | **$0.010** | Curated open GitHub USDC & developer bounties |
