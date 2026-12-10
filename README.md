@@ -1,53 +1,57 @@
-# AgentCore MCP Server — Web Extract, Website Audit, Multi-Chain Wallet & Code Security
+# AgentCore — 30 Live Intelligence, Web3, DeFi, SEC & Audit Tools (Standby MCP Server v1.2)
 
-A fast, zero-bloat **Standby Model Context Protocol (MCP)** server with transparent **Apify Pay-Per-Event** pricing. Built for autonomous AI agents and developer workflows (**Claude Desktop, Cursor, Windsurf, Cline, n8n, Make, LangChain, CrewAI, Apify AGI**).
+Instant, zero-API-key **Streamable HTTP MCP server** for **Claude, Cursor, Windsurf, n8n, LangChain, CrewAI, and Apify AI Agents** — bundling **30 real-time tools** across web extraction, security/compliance audits, crypto/DeFi markets, SEC filings, and 4 All-in-One composite dossiers.
 
-Connect once over **Streamable HTTP (`/mcp`)** and give your AI agent **8 production-ready tools** with no extra API keys required.
-
----
-
-## Why Use AgentCore MCP Server?
-
-- **Instant Standby Response:** Always-warm HTTP MCP endpoint (`/mcp`) with sub-second cold/warm responses — no Actor boot wait per call.
-- **Pay Only Per Tool Call:** Free service catalog discovery + transparent micro-pricing (`$0.005` – `$0.02` per call). Zero monthly subscription lock-in.
-- **SSRF-Safe & Structured JSON:** Every tool returns clean, LLM-ready Markdown or structured JSON engineered for low token overhead and reliable downstream automation.
-- **All-in-One Agent Utility Belt:** Combine clean web scraping/Markdown extraction, full technical SEO/TLS/DMARC website audits, 7-chain EVM wallet checks, live crypto spreads, and static Python security audits in one MCP connection.
+Pay strictly **per successful tool call** (Apify Pay-Per-Event — USD / card) or call the exact same 30 tools permissionlessly via **HTTP 402 (x402)** on Base, Solana, Polygon, Arbitrum, Optimism, Avalanche & Monad USDC at [`https://agent-core-m4wc52nfaq-ey.a.run.app/offer`](https://agent-core-m4wc52nfaq-ey.a.run.app/offer).
 
 ---
 
-## Included MCP Tools & Pay-Per-Event Pricing
+## All 30 Live MCP Tools
 
-| Tool Name | Billing Event | Price (USD) | What It Returns |
-|---|---|---:|---|
-| `get_service_catalog` | *(Free)* | **$0.000** | Live capabilities, tool schemas & x402 API directory |
-| `paid_web_extract` | `web-extract` | **$0.005** | Clean HTML-to-Markdown, JSON-LD, OpenGraph, headings, tables, links & public contact signals (SSRF-safe) |
-| `paid_site_audit` | `tool-call` | **$0.010** | Full 0–100 Website & **BFSG / WCAG 2.1 AA Accessibility Audit**: HTTP latency, TLS/SSL expiry, 6 security headers (HSTS/CSP/XFO), DNS MX/SPF/DMARC, missing `alt`-texts, unlabeled forms, accessibility statement check, SEO & tech stack |
-| `paid_wallet_intel` | `tool-call` | **$0.010** | Multi-chain EVM native & USDC balance + gas readiness across 7 chains (Base, Ethereum, Arbitrum, Optimism, Polygon, BSC, Linea) |
-| `paid_quant_feed` | `tool-call` | **$0.010** | Real-time cross-exchange crypto bid/ask spread snapshot |
-| `paid_bounty_feed` | `tool-call` | **$0.010** | Curated open GitHub USDC & developer bounties |
-| `paid_web_intel` | `tool-call` | **$0.010** | Fast DuckDuckGo + Wikipedia structured knowledge lookup |
-| `paid_code_audit` | `code-audit` | **$0.020** | Static Python AST vulnerability & leaked-secret scanner (API keys, unsafe calls, risky patterns) |
+### All-in-One Composite Dossiers (`$0.10 / call`)
+| Tool | What It Combines in One Call |
+|---|---|
+| `paid_full_domain_dossier` | Live DNS/SPF/DMARC/DNSSEC hygiene + deep TLS/SSL handshake + full Site Audit + SEO + EU BFSG / WCAG 2.1 AA accessibility audit |
+| `paid_full_token_dossier` | DexScreener live liquidity/volume + GoPlus honeypot/buy-sell tax risk + DeFiLlama yields + multi-chain gas + OHLC volatility |
+| `paid_full_company_dossier` | Live U.S. SEC EDGAR 10-K/10-Q/8-K filings + domain/SSL/DNS website audit + GitHub repository health |
+| `paid_full_wallet_dossier` | ENS forward/reverse resolution + 8-chain EVM & USDC balances + live gas oracle |
+
+### Web, Compliance, DNS & Security (`$0.005 – $0.02 / call`)
+- `paid_web_extract` (`$0.005`) — Clean LLM-ready Markdown, JSON-LD, tables, metadata, links & contact signals
+- `paid_site_audit` (`$0.01`) — Latency, TLS expiry, security headers, DNS, SEO/mobile, tech stack & AI readiness (0–100 score)
+- `paid_bfsg_audit` (`$0.02`) — German BFSG / EU Accessibility Act & WCAG 2.1 AA live compliance scanner
+- `paid_dns_hygiene` (`$0.005`) — A/AAAA/MX/NS/TXT, SPF, DMARC, CAA & DNSSEC audit (0–100 score)
+- `paid_ssl_cert_audit` (`$0.02`) — Deep TLS certificate chain, SANs, issuer, cipher & expiry countdown
+- `paid_email_verify` (`$0.005`) — Email syntax, disposable-domain check, MX, SPF & DMARC deliverability
+- `paid_ip_intel` (`$0.005`) — IP geolocation, ASN, ISP & network context
+- `paid_code_audit` (`$0.02`) — Python AST syntax check & hardcoded API-key/secret leak scanner
+- `paid_summarize` (`$0.01`) — URL/text extractive bullet summary
+
+### Crypto, DeFi, Markets & Public Equities (`$0.005 – $0.02 / call`)
+- `paid_defi_yields` (`$0.005`) — Live DeFiLlama multi-chain & stablecoin APY/TVL pools
+- `paid_polymarket_intel` (`$0.01`) — Live Polymarket prediction odds, volume & liquidity
+- `paid_token_check` (`$0.01`) — ERC-20 & Solana token honeypot, tax & DEX liquidity scan
+- `paid_wallet_intel` (`$0.01`) — 8-chain EVM native & USDC balance audit (Base, Ethereum, Arbitrum, Optimism, Polygon, Avalanche, BSC, Linea)
+- `paid_gas_oracle` (`$0.005`) — Live multi-chain EVM gas prices & fee estimates
+- `paid_crypto_ohlc` (`$0.02`) — Live OHLC candlesticks, VWAP & realized volatility
+- `paid_quant_feed` (`$0.01`) — Cross-exchange orderbook spreads (Binance, Coinbase, Kraken)
+- `paid_fx_rates` (`$0.01`) — Live multi-currency fiat FX rates & conversions
+- `paid_ens_resolve` (`$0.02`) — ENS forward/reverse & profile record lookup
+- `paid_sec_edgar_search` (`$0.02`) — Live SEC EDGAR 10-K/10-Q/8-K filings by stock ticker
+
+### Developer, Tech & Discovery (`Free – $0.02 / call`)
+- `get_service_catalog` (`Free`) — Full tool list & direct x402 rails
+- `paid_github_repo_intel` (`$0.02`) — Repo stars, issues, license & release cadence
+- `paid_package_intel` (`$0.02`) — Live npm & PyPI metadata & downloads
+- `paid_hackernews_pulse` (`$0.01`) — Real-time Hacker News tech trend search
+- `paid_bounty_feed` (`$0.01`) — Open USDC GitHub & Web3 bounties
+- `paid_web_intel` (`$0.01`) — Live DuckDuckGo + Wikipedia entity search
+- `paid_weather_air` (`$0.005`) — Real-time global weather & AQI air quality
 
 ---
 
-## Popular Use Cases
+## Connect via MCP (Standby Endpoint)
 
-1. **AI Research & RAG Pipelines (`paid_web_extract`):** Convert messy web pages into clean LLM-ready Markdown plus structured JSON-LD product/company metadata and HTML tables for `$0.005` per page.
-2. **Automated Website Security, SEO & Email Deliverability Audits (`paid_site_audit`):** Audit client or prospect domains in a single call — detect missing SPF/DMARC records, missing security headers, slow TTFB, broken mobile viewports, or expiring TLS certificates.
-3. **Web3 / Agent Treasury Monitoring (`paid_wallet_intel`):** Check native gas and USDC balances across Base, Ethereum, Arbitrum, Optimism, Polygon, BSC, and Linea in one tool call.
-4. **Pre-Commit & PR Code Security Guardrails (`paid_code_audit`):** Catch hardcoded OpenAI/GitHub/AWS/Google keys and unsafe Python AST calls before shipping code.
-
----
-
-## Quick Start — Connect via MCP (Streamable HTTP)
-
-### Standby MCP Endpoint
-```text
-https://agentcore--agent-core-mcp-apify.apify.actor/mcp
-```
-Pass your Apify API token via `Authorization: Bearer <APIFY_TOKEN>`.
-
-### Claude Desktop / Cursor / Windsurf (`mcpServers`)
 ```json
 {
   "mcpServers": {
@@ -61,61 +65,4 @@ Pass your Apify API token via `Authorization: Bearer <APIFY_TOKEN>`.
 }
 ```
 
-### Direct JSON-RPC Example (`paid_site_audit`)
-```bash
-curl -X POST "https://agentcore--agent-core-mcp-apify.apify.actor/mcp" \
-  -H "Authorization: Bearer YOUR_APIFY_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "tools/call",
-    "params": {
-      "name": "paid_site_audit",
-      "arguments": { "url": "https://example.com" }
-    }
-  }'
-```
-
----
-
-## Example Output (`paid_site_audit`)
-
-```json
-{
-  "ok": true,
-  "host": "example.com",
-  "score": 84,
-  "grade": "B",
-  "latency_ms": 214.6,
-  "tls": { "ok": true, "days_remaining": 62 },
-  "dns_email": { "has_mx": true, "has_spf": true, "has_dmarc": false },
-  "security_headers": {
-    "present": ["strict-transport-security", "content-security-policy"],
-    "missing": ["referrer-policy", "permissions-policy"]
-  },
-  "tech_stack": ["Cloudflare", "Shopify"],
-  "issues": [
-    { "severity": "medium", "title": "Email auth incomplete (SPF=True, DMARC=False)" }
-  ]
-}
-```
-
----
-
-## Direct x402 API (Base Mainnet USDC)
-
-Prefer autonomous crypto micropayments without an Apify account? The same endpoints are also available directly via **x402 v2 (`extensions.bazaar`)** on Base Mainnet USDC:
-- **Discovery:** `https://agent-core-m4wc52nfaq-ey.a.run.app/.well-known/x402`
-- **OpenAPI Spec:** `https://agent-core-m4wc52nfaq-ey.a.run.app/openapi.json`
-- **A2A Agent Card:** `https://agent-core-m4wc52nfaq-ey.a.run.app/.well-known/agent-card.json`
-
----
-
-## FAQ
-
-**Does `paid_web_extract` work on private/internal IPs?**
-No. Built-in SSRF protection blocks private, loopback, link-local, and cloud metadata IP ranges.
-
-**How does billing work?**
-Discovery (`tools/list`, `get_service_catalog`) is free. Paid tools emit a single Apify Pay-Per-Event charge (`web-extract`, `tool-call`, or `code-audit`) only on successful tool execution.
+Official MCP Registry ID: `io.github.orphainoriginal-cpu/agentcore-x402-mcp`
