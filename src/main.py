@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-AgentCore Apify Standby MCP Server v1.2.0 (30 Live Tools · Pay-Per-Event)
+AgentCore Apify Standby MCP Server v1.3.0 (35 Live Tools · Pay-Per-Event)
 -------------------------------------------------------------------------
-Exposes all 30 AgentCore intelligence, compliance, Web3, DeFi, market data,
+Exposes all 35 AgentCore intelligence, compliance, Solana/Web3, DeFi, market data,
 developer security, and All-in-One composite dossier tools over Streamable
 HTTP MCP (`/mcp`) with Apify Pay-Per-Event billing (`Actor.charge`).
 """
@@ -48,6 +48,13 @@ from agent_dossier_tools import (
     run_full_token_dossier,
     run_full_company_dossier,
     run_full_wallet_dossier,
+)
+from agent_solana_tools import (
+    run_solana_wallet_intel,
+    run_solana_token_intel,
+    run_solana_fee_oracle,
+    run_base_token_trending,
+    run_full_solana_dossier,
 )
 
 try:
@@ -224,7 +231,7 @@ async def _charge_event(event_name: str, count: int = 1) -> None:
 
 
 TOOLS = [
-    {"name": "get_service_catalog", "description": "Free discovery of all 30 AgentCore MCP tools, pricing tiers, and direct x402 Base/Solana/Polygon USDC endpoints.", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "get_service_catalog", "description": "Free discovery of all 35 AgentCore MCP tools, pricing tiers, and direct x402 Base/Solana/Polygon USDC endpoints.", "inputSchema": {"type": "object", "properties": {}}},
     {"name": "paid_web_extract", "description": "Fetch any public URL and return clean LLM-ready Markdown, JSON-LD structured data, HTML tables, metadata, links & contact signals ($0.005/call).", "inputSchema": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string", "description": "Public http(s) URL to extract"}, "max_chars": {"type": "integer", "description": "Max markdown chars (default 12000)"}}}},
     {"name": "paid_site_audit", "description": "Single-call Website & Domain Audit: HTTP latency, TLS/SSL expiry, security headers, DNS MX/SPF/DMARC, SEO/mobile, tech stack & AI agent readiness with 0-100 score ($0.01/call).", "inputSchema": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string", "description": "Public URL or domain to audit"}}}},
     {"name": "paid_bfsg_audit", "description": "Automated EU Accessibility Act / German BFSG & WCAG 2.1 AA compliance audit scanning live webpages for legal violations and remediation fixes ($0.02/call).", "inputSchema": {"type": "object", "required": ["url"], "properties": {"url": {"type": "string", "description": "Public webpage URL to audit for BFSG/WCAG compliance"}}}},
@@ -254,6 +261,11 @@ TOOLS = [
     {"name": "paid_full_token_dossier", "description": "All-in-One Crypto Token Dossier combining DexScreener + GoPlus honeypot/tax audit, live DeFi yields, multi-chain gas & OHLC volatility in one call ($0.10/call).", "inputSchema": {"type": "object", "properties": {"address": {"type": "string"}, "chain": {"type": "string"}, "symbol": {"type": "string"}}}},
     {"name": "paid_full_company_dossier", "description": "All-in-One Company Due-Diligence Dossier combining SEC EDGAR filings, live website/DNS/SSL audit & GitHub repo intelligence in one call ($0.10/call).", "inputSchema": {"type": "object", "properties": {"ticker": {"type": "string"}, "domain": {"type": "string"}, "repo": {"type": "string"}}}},
     {"name": "paid_full_wallet_dossier", "description": "All-in-One Multi-Chain Wallet & ENS Intelligence Dossier combining ENS resolution, 8-chain EVM/USDC balances & live gas oracle in one call ($0.10/call).", "inputSchema": {"type": "object", "required": ["target"], "properties": {"target": {"type": "string", "description": "ENS name (e.g. vitalik.eth) or 0x EVM address"}}}},
+    {"name": "paid_solana_wallet_intel", "description": "Live Solana Mainnet wallet audit returning native SOL balance, USDC & SPL token holdings, and recent transaction signatures ($0.005/call).", "inputSchema": {"type": "object", "required": ["address"], "properties": {"address": {"type": "string", "description": "Solana base58 wallet address"}}}},
+    {"name": "paid_solana_token_intel", "description": "Live Solana SPL & Pump.fun token intelligence combining RugCheck safety score/risks with DexScreener liquidity, 24h volume & price telemetry ($0.01/call).", "inputSchema": {"type": "object", "required": ["mint"], "properties": {"mint": {"type": "string", "description": "Solana SPL token mint address"}}}},
+    {"name": "paid_solana_fee_oracle", "description": "Live Solana Mainnet priority fees (p50/p75/p95 micro-lamports), compute unit price recommendations, slot & epoch telemetry ($0.005/call).", "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "paid_base_token_trending", "description": "Live trending & boosted Base and Solana tokens from DexScreener Token Boosts & Profiles ($0.005/call).", "inputSchema": {"type": "object", "properties": {"chain": {"type": "string", "description": "Chain filter (base, solana, or all)"}, "limit": {"type": "integer"}}}},
+    {"name": "paid_full_solana_dossier", "description": "All-in-One Solana Intelligence Dossier combining RugCheck safety audit, DexScreener liquidity/volume, Solana priority fee oracle, trending Solana tokens & optional wallet audit in one call ($0.10/call).", "inputSchema": {"type": "object", "properties": {"mint": {"type": "string", "description": "Solana SPL token mint address"}, "wallet": {"type": "string", "description": "Optional Solana base58 wallet address"}}}},
 ]
 
 
@@ -288,6 +300,11 @@ def _dispatch_tool(name: str, args: dict) -> tuple[str, int, callable] | None:
         "paid_full_token_dossier": ("code-audit", 5, lambda: run_full_token_dossier(str(args.get("address") or "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"), str(args.get("chain") or "base"), str(args.get("symbol") or "ETHUSDT"))),
         "paid_full_company_dossier": ("code-audit", 5, lambda: run_full_company_dossier(str(args.get("ticker") or "NVDA"), str(args.get("domain") or "nvidia.com"), str(args.get("repo") or ""))),
         "paid_full_wallet_dossier": ("code-audit", 5, lambda: run_full_wallet_dossier(str(args.get("target") or args.get("wallet") or "vitalik.eth"), wallet_fn=run_wallet_intel)),
+        "paid_solana_wallet_intel": ("web-extract", 1, lambda: run_solana_wallet_intel(str(args.get("address") or args.get("wallet") or ""))),
+        "paid_solana_token_intel": ("tool-call", 1, lambda: run_solana_token_intel(str(args.get("mint") or args.get("address") or "So11111111111111111111111111111111111111112"))),
+        "paid_solana_fee_oracle": ("web-extract", 1, lambda: run_solana_fee_oracle()),
+        "paid_base_token_trending": ("web-extract", 1, lambda: run_base_token_trending(str(args.get("chain") or "base"), int(args.get("limit") or 12))),
+        "paid_full_solana_dossier": ("code-audit", 5, lambda: run_full_solana_dossier(str(args.get("mint") or "So11111111111111111111111111111111111111112"), str(args.get("wallet") or ""))),
     }.get(name)
 
 
@@ -301,7 +318,7 @@ async def handle_mcp_post(request: web.Request) -> web.Response:
     params = body.get("params") if isinstance(body.get("params"), dict) else {}
 
     if method == "initialize":
-        return web.json_response({"jsonrpc": "2.0", "id": rpc_id, "result": {"protocolVersion": "2025-03-26", "capabilities": {"tools": {}}, "serverInfo": {"name": "agentcore-apify-mcp", "version": "1.2.0"}}})
+        return web.json_response({"jsonrpc": "2.0", "id": rpc_id, "result": {"protocolVersion": "2025-03-26", "capabilities": {"tools": {}}, "serverInfo": {"name": "agentcore-apify-mcp", "version": "1.3.0"}}})
     if method == "notifications/initialized":
         return web.json_response({"jsonrpc": "2.0", "id": rpc_id, "result": {}})
     if method == "tools/list":
@@ -311,7 +328,7 @@ async def handle_mcp_post(request: web.Request) -> web.Response:
         args = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
         if name == "get_service_catalog":
             out = {
-                "service": "AgentCore MCP v1.2.0",
+                "service": "AgentCore MCP v1.3.0",
                 "tool_count": len(TOOLS),
                 "x402_endpoint": AGENTCORE_URL,
                 "x402_rails": ["Base USDC", "Base EURC", "Solana USDC", "Polygon USDC", "Arbitrum USDC", "Optimism USDC", "Avalanche USDC", "Monad USDC"],
@@ -335,7 +352,7 @@ async def handle_mcp_post(request: web.Request) -> web.Response:
 async def handle_mcp_get(request: web.Request) -> web.Response:
     return web.json_response({
         "ok": True,
-        "version": "1.2.0",
+        "version": "1.3.0",
         "protocol": "mcp-jsonrpc-2.0",
         "transport": "streamable-http",
         "tool_count": len(TOOLS),
@@ -360,7 +377,7 @@ async def main() -> None:
     await runner.setup()
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
-    print(f"AgentCore Apify MCP Server v1.2.0 ({len(TOOLS)} tools) listening on 0.0.0.0:{port}/mcp")
+    print(f"AgentCore Apify MCP Server v1.3.0 ({len(TOOLS)} tools) listening on 0.0.0.0:{port}/mcp")
     if Actor is not None and os.environ.get("APIFY_IS_AT_HOME"):
         async with Actor:
             while True:

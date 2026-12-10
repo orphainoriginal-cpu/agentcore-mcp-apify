@@ -1,9 +1,9 @@
 {
   "actorSpecification": 1,
   "name": "agentcore-x402-mcp-server",
-  "title": "AgentCore — 30 Live AI Intelligence, Web3, DeFi, SEC & Compliance Audit MCP Tools",
-  "description": "Standby MCP server for AI agents (Claude, Cursor, Windsurf, n8n, Apify AGI) exposing 30 live pay-per-call tools: Web-to-Markdown extraction, DNS/SSL/Site/EU BFSG WCAG audits, DeFi yields, Polymarket odds, crypto OHLC, token honeypot checks, SEC EDGAR filings, GitHub/npm/PyPI intel, multi-chain EVM wallet audits & 4 All-in-One composite dossiers.",
-  "version": "1.2",
+  "title": "AgentCore — 35 Live AI, Solana, Web3, DeFi, SEC & Audit MCP Tools",
+  "description": "Standby MCP server for AI agents (Claude, Cursor, Windsurf, n8n, Apify AGI) exposing 35 live pay-per-call tools: Solana RugCheck & wallet intel, trending Base/Solana tokens, Web-to-Markdown, DNS/SSL/Site/EU BFSG audits, DeFi yields, Polymarket odds, crypto OHLC, SEC EDGAR filings, multi-chain EVM wallet audits & 5 All-in-One composite dossiers.",
+  "version": "1.3",
   "usesStandbyMode": true,
   "webServerMcpPath": "/mcp",
   "input": "./input_schema.json",
